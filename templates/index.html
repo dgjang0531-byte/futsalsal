@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>풋살살</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --card: #131a22;
+    --card-2: #1a232e;
+    --border: rgba(255, 255, 255, 0.08);
+    --mint: #2ef2c5;
+    --mint-dim: rgba(46, 242, 197, 0.14);
+    --orange: #ff7b54;
+    --yellow: #ffd166;
+    --red: #ff6b6b;
+    --text: #f3f7f6;
+    --muted: #8a9ba8;
+    --pitch: #103235;
+    --pitch-line: rgba(155, 251, 228, 0.34);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    min-height: 100vh; overflow-x: hidden;
+  }
+  body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  button:active { transform: scale(0.97); }
+
+  /* Original Minimal Top Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    background: rgba(11, 15, 20, 0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    display: flex; align-items: center; gap: 8px;
+    font-family: "Black Han Sans", "Pretendard", sans-serif;
+    font-size: 20px; letter-spacing: 0.4px;
+  }
+  .logo-mark {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: var(--mint); color: #061412;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 900; font-family: "Barlow Condensed", sans-serif;
+  }
+  .top-right { display: flex; gap: 8px; align-items: center; }
+  .chip-btn {
+    min-height: 36px; padding: 0 12px; border-radius: 999px;
+    background: var(--card-2); border: 1px solid var(--border);
+    font-size: 13px; font-weight: 700; color: var(--text);
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .chip-btn.accent { background: var(--mint); color: #061412; border-color: transparent; font-weight: 800; }
+  .badge-dot {
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: var(--red); color: #fff; font-size: 11px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  .wrap { max-width: 720px; margin: 0 auto; padding: 14px 16px 24px; }
+
+  /* Original Poster Card (No stadium dots, no slanted plate!) */
+  .poster {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #0d2e30 0%, #111922 65%);
+    border: 1px solid rgba(46, 242, 197, 0.28);
+    border-radius: 22px; padding: 22px 20px; margin-bottom: 12px;
+  }
+  .poster-eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--mint-dim); color: var(--mint);
+    font-size: 11.5px; font-weight: 800; margin-bottom: 12px;
+  }
+  .poster h1 {
+    font-family: "Black Han Sans", "Pretendard", sans-serif;
+    font-size: clamp(30px, 8vw, 42px); line-height: 1.08;
+    margin: 0 0 8px; letter-spacing: -0.5px;
+  }
+  .poster-meta { font-size: 13px; color: #b7cbc7; font-weight: 600; margin: 0; }
+  .poster-mom {
+    margin-top: 14px; padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px;
+  }
+  .poster-mom b { color: var(--mint); font-size: 15px; }
+
+  /* 2x2 Bento Stats Grid */
+  .bento {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
+  }
+  .tile {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 14px 15px; text-align: left;
+  }
+  .tile-label { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+  .tile-val {
+    font-family: "Barlow Condensed", "Pretendard", sans-serif;
+    font-size: 24px; font-weight: 900; color: var(--text); line-height: 1.1;
+  }
+  .tile-val.mint { color: var(--mint); }
+  .tile-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+  /* Section & Cards */
+  .sec-row { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 10px; }
+  .sec-row h2 { margin: 0; font-size: 16px; font-weight: 800; }
+  .box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 16px; margin-bottom: 12px;
+  }
+
+  /* Segmented Control */
+  .seg {
+    display: flex; background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 4px; gap: 4px; margin-bottom: 14px;
+  }
+  .seg button {
+    flex: 1; min-height: 40px; border-radius: 10px;
+    font-size: 13.5px; font-weight: 700; color: var(--muted);
+  }
+  .seg button.active { background: var(--mint); color: #061412; font-weight: 900; }
+
+  /* Poll */
+  .poll-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .poll-title { font-size: 16px; font-weight: 800; margin: 0 0 3px; }
+  .poll-meta { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .status-pill {
+    font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+  }
+  .status-pill.open { background: var(--mint-dim); color: var(--mint); }
+  .status-pill.closed { background: rgba(255,255,255,0.08); color: var(--muted); }
+  .vote-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .vote-btn {
+    min-height: 50px; border-radius: 14px;
+    background: var(--card-2); border: 1px solid var(--border);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800;
+  }
+  .vote-btn small { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .vote-btn.yes { background: rgba(46,242,197,0.18); border-color: var(--mint); color: var(--mint); }
+  .vote-btn.maybe { background: rgba(255,209,102,0.18); border-color: var(--yellow); color: var(--yellow); }
+  .vote-btn.no { background: rgba(255,107,107,0.18); border-color: var(--red); color: var(--red); }
+  .poll-list { margin-top: 10px; font-size: 12px; color: #c7d6dc; line-height: 1.6; }
+  .poll-list span { color: var(--muted); margin-right: 5px; font-weight: 700; }
+  .poll-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .sm-btn {
+    min-height: 36px; padding: 0 12px; border-radius: 10px;
+    background: var(--card-2); border: 1px solid var(--border);
+    font-size: 12.5px; font-weight: 700; color: var(--text);
+  }
+  .sm-btn.mint { background: var(--mint-dim); border-color: rgba(46,242,197,0.45); color: var(--mint); }
+  .sm-btn.danger { background: rgba(255,107,107,0.14); border-color: rgba(255,107,107,0.4); color: #ff9c9c; }
+
+  /* Original Single Interactive Pitch (Circular Tokens, NOT shield jerseys!) */
+  .pitch-wrap {
+    position: relative; width: 100%; aspect-ratio: 4 / 3.4;
+    border-radius: 20px; overflow: hidden;
+    background: radial-gradient(circle at 50% 50%, #154246 0%, #0d2b2e 100%);
+    border: 1px solid rgba(46,242,197,0.28);
+  }
+  .pitch-lines { position: absolute; inset: 0; pointer-events: none; }
+  .token-btn {
+    position: absolute; transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .token-circle {
+    position: relative; width: 52px; height: 52px; border-radius: 50%;
+    background: var(--card-2); border: 3px solid var(--orange);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; font-weight: 900; color: #fff;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.45);
+    overflow: hidden;
+  }
+  .token-circle.yellow { border-color: var(--yellow); }
+  .token-circle img { width: 100%; height: 100%; object-fit: cover; }
+  .token-tag {
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(11,15,20,0.88); border: 1px solid rgba(255,255,255,0.14);
+    font-size: 11.5px; font-weight: 800; white-space: nowrap;
+  }
+
+  /* Rankings */
+  .rank-item {
+    width: 100%; display: flex; align-items: center; gap: 12px;
+    padding: 13px 14px; border-bottom: 1px solid var(--border); text-align: left;
+  }
+  .rank-item:last-child { border-bottom: 0; }
+  .r-idx {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--card-2); color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Barlow Condensed", sans-serif; font-size: 17px; font-weight: 900;
+  }
+  .r-idx.top { background: var(--mint); color: #061412; }
+  .r-main { flex: 1; min-width: 0; }
+  .r-name { font-size: 14.5px; font-weight: 800; margin-bottom: 5px; }
+  .r-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.07); overflow: hidden; }
+  .r-fill { height: 100%; border-radius: 999px; background: var(--mint); }
+  .r-val { font-family: "Barlow Condensed", sans-serif; font-size: 21px; font-weight: 900; color: var(--mint); }
+
+  /* Members */
+  .m-row {
+    width: 100%; display: flex; align-items: center; gap: 12px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 12px 14px; margin-bottom: 8px; text-align: left;
+  }
+  .avatar {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: var(--card-2); border: 1px solid rgba(46,242,197,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; overflow: hidden; flex-shrink: 0;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .tier-badge {
+    min-width: 34px; padding: 4px 8px; border-radius: 10px;
+    font-size: 12px; font-weight: 900; text-align: center;
+  }
+  .tier-S { background: #ff5ca8; color: #fff; }
+  .tier-A { background: var(--yellow); color: #161408; }
+  .tier-B { background: var(--mint); color: #061412; }
+  .tier-C { background: #74c69d; color: #071911; }
+  .tier-D { background: #6b7b8c; color: #fff; }
+  .tier-PENDING { background: var(--card-2); color: var(--muted); font-size: 11px; }
+
+  /* Floating Pill Bottom Nav (4 Original Tabs!) */
+  .tabbar-shell {
+    position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 45; display: flex; justify-content: center; pointer-events: none;
+  }
+  .tabbar {
+    pointer-events: auto;
+    width: 100%; max-width: 440px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    padding: 6px; border-radius: 22px;
+    background: rgba(19, 26, 34, 0.94);
+    border: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+  }
+  .tab-btn {
+    min-height: 48px; border-radius: 16px;
+    font-size: 13px; font-weight: 800; color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tab-btn.active { background: var(--mint); color: #061412; font-weight: 900; }
+
+  /* Modals */
+  .overlay {
+    position: fixed; inset: 0; z-index: 100; display: none;
+    background: rgba(5, 8, 12, 0.8); backdrop-filter: blur(6px);
+    align-items: flex-end; justify-content: center;
+  }
+  .overlay.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 24px 24px 0 0;
+    padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 600px) {
+    .overlay { align-items: center; }
+    .sheet { border-radius: 24px; }
+  }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .sheet-head h3 { margin: 0; font-size: 18px; font-weight: 900; }
+  .x-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--card-2); color: #fff; font-size: 18px; }
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+  .field input, .field select {
+    width: 100%; min-height: 46px; padding: 0 12px; border-radius: 12px;
+    background: var(--bg); border: 1px solid var(--border); color: #fff; font-size: 14.5px;
+  }
+  .btn-main {
+    width: 100%; min-height: 48px; border-radius: 14px;
+    background: var(--mint); color: #061412; font-size: 15px; font-weight: 900;
+  }
+  .btn-sub {
+    width: 100%; min-height: 46px; border-radius: 14px;
+    background: var(--card-2); border: 1px solid var(--border); color: #fff; font-size: 14px; font-weight: 700;
+  }
+  .grade-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 14px 0 10px; }
+  .grade-btn {
+    min-height: 60px; border-radius: 14px; background: var(--card-2);
+    border: 2px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .grade-btn b { font-size: 20px; font-weight: 900; }
+  .grade-btn span { font-size: 10.5px; color: var(--muted); }
+  .grade-btn.selected { border-color: var(--mint); background: var(--mint-dim); }
+  .merc-btn {
+    width: 100%; min-height: 44px; border-radius: 12px; margin-bottom: 12px;
+    border: 1px dashed rgba(255,255,255,0.28); color: #c9d8dd; font-size: 13.5px; font-weight: 700;
+  }
+  .merc-btn.selected { border-style: solid; border-color: var(--yellow); color: var(--yellow); background: rgba(255,209,102,0.14); }
+  .item-line {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 14px; border-radius: 14px; background: var(--card-2); margin-bottom: 8px;
+  }
+  .stat-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .stat-4 div { background: var(--bg); border-radius: 12px; padding: 10px 4px; text-align: center; }
+  .stat-4 b { display: block; font-size: 20px; font-family: "Barlow Condensed", sans-serif; color: var(--mint); }
+  .stat-4 span { font-size: 11px; color: var(--muted); }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); z-index: 200;
+    background: #0f2928; border: 1px solid var(--mint); color: #fff;
+    padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .toast.show { opacity: 1; }
+  .err { color: #ff8e8e; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo"><span class="logo-mark">FS</span><span>풋살살</span></div>
+  <div class="top-right">
+    <button class="chip-btn" id="adminBtn">관리 <span id="pendingBadge" class="badge-dot" style="display:none">0</span></button>
+    <button class="chip-btn accent" id="authBtn">로그인</button>
+  </div>
+</header>
+
+<main class="wrap" id="appMain"></main>
+
+<div class="tabbar-shell">
+  <nav class="tabbar" aria-label="하단 메뉴">
+    <button class="tab-btn active" data-tab="home">홈</button>
+    <button class="tab-btn" data-tab="lineup">라인업</button>
+    <button class="tab-btn" data-tab="records">기록</button>
+    <button class="tab-btn" data-tab="club">클럽</button>
+  </nav>
+</div>
+
+<!-- Auth Modal -->
+<div class="overlay" id="authModal">
+  <div class="sheet">
+    <div class="sheet-head"><h3 id="authTitle">로그인</h3><button class="x-btn" data-close="authModal">×</button></div>
+    <div id="authErr" class="err"></div>
+    <div id="loginForm">
+      <div class="field"><label>아이디</label><input id="loginUser" placeholder="예: deoggyu" autocapitalize="none"></div>
+      <div class="field"><label>비밀번호</label><input id="loginPw" type="password" placeholder="비밀번호 입력"></div>
+      <button class="btn-main" id="doLoginBtn">로그인</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+        <button class="btn-sub" id="demoAdminBtn">임원 체험(덕규)</button>
+        <button class="btn-sub" id="switchRegisterBtn">회원가입</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center;">체험: 아이디 <b>deoggyu</b> / 비번 <b>1234</b></div>
+    </div>
+    <div id="registerForm" style="display:none">
+      <div class="field"><label>이름</label><input id="regName" placeholder="실명 또는 닉네임"></div>
+      <div class="field"><label>아이디</label><input id="regUser" placeholder="영문/숫자" autocapitalize="none"></div>
+      <div class="field"><label>비밀번호</label><input id="regPw" type="password" placeholder="4자 이상"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="field"><label>포지션</label><select id="regPos"><option value="FW">공격 (FW)</option><option value="MF" selected>미드 (MF)</option><option value="DF">수비 (DF)</option><option value="GK">키퍼 (GK)</option></select></div>
+        <div class="field"><label>등번호</label><input id="regNum" type="number" min="1" max="99" value="10"></div>
+      </div>
+      <button class="btn-main" id="doRegisterBtn">가입 신청 (임원 승인 후 이용)</button>
+      <button class="btn-sub" style="margin-top:8px;" id="switchLoginBtn">로그인으로</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rate Modal -->
+<div class="overlay" id="rateModal">
+  <div class="sheet">
+    <div class="sheet-head"><h3>익명 동료 평가</h3><button class="x-btn" data-close="rateModal">×</button></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:10px;">
+      <span id="rateProgress">1 / 1</span><span>임원도 개별 점수 비공개</span>
+    </div>
+    <div style="text-align:center;padding:8px 0;">
+      <div id="rateAvatar" class="avatar" style="width:72px;height:72px;border-radius:20px;margin:0 auto 8px;font-size:26px;"></div>
+      <div id="rateName" style="font-size:22px;font-weight:900;"></div>
+      <div id="ratePos" style="font-size:13px;color:var(--muted);"></div>
+    </div>
+    <div class="grade-grid" id="gradeBtns">
+      <button class="grade-btn" data-grade="S"><b>S</b><span>에이스</span></button>
+      <button class="grade-btn" data-grade="A"><b>A</b><span>잘함</span></button>
+      <button class="grade-btn" data-grade="B"><b>B</b><span>보통</span></button>
+      <button class="grade-btn" data-grade="C"><b>C</b><span>조금 부족</span></button>
+      <button class="grade-btn" data-grade="D"><b>D</b><span>이제 시작</span></button>
+    </div>
+    <button class="merc-btn" id="mercBtn" data-grade="MERC">모르는 사람은 · 용병 (점수 미반영)</button>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;">
+      <button class="btn-sub" id="ratePrevBtn">이전</button>
+      <button class="btn-main" id="rateNextBtn">다음 회원</button>
+    </div>
+  </div>
+</div>
+
+<!-- Member Detail Modal -->
+<div class="overlay" id="memberModal"><div class="sheet"><div class="sheet-head"><h3 id="mdTitle">회원</h3><button class="x-btn" data-close="memberModal">×</button></div><div id="mdBody"></div></div></div>
+
+<!-- Admin Modal -->
+<div class="overlay" id="adminModal"><div class="sheet"><div class="sheet-head"><h3>임원 · 총무 관리</h3><button class="x-btn" data-close="adminModal">×</button></div><div id="adminBody"></div></div></div>
+
+<!-- Poll Modal -->
+<div class="overlay" id="pollModal">
+  <div class="sheet">
+    <div class="sheet-head"><h3 id="pollModalTitle">새 경기 투표</h3><button class="x-btn" data-close="pollModal">×</button></div>
+    <input type="hidden" id="pEditId" value="">
+    <div class="field"><label>제목</label><input id="pTitle" value="정기 경기 참석 투표"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="field"><label>날짜</label><input id="pDate" placeholder="예: 1월 12일 화요일"></div>
+      <div class="field"><label>시간 (숫자만 입력)</label><input id="pTime" inputmode="numeric" value="20:00 ~ 22:00" placeholder="예: 2022 또는 19302130"></div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 10px;">
+      <button type="button" class="sm-btn" data-time-preset="19:00 ~ 21:00" style="min-height:28px;font-size:11px;">19~21</button>
+      <button type="button" class="sm-btn" data-time-preset="20:00 ~ 22:00" style="min-height:28px;font-size:11px;">20~22</button>
+      <button type="button" class="sm-btn" data-time-preset="21:00 ~ 23:00" style="min-height:28px;font-size:11px;">21~23</button>
+      <span style="font-size:11px;color:var(--muted);align-self:center;">2022 → 20:00 ~ 22:00</span>
+    </div>
+    <div class="field"><label>구장</label><input id="pLoc" value="시립 풋살파크 A구장"></div>
+    <div class="field"><label>마감 (선택)</label><input id="pDeadline" placeholder="예: 전날 18:00 마감"></div>
+    <button class="btn-main" id="createPollSubmitBtn">투표 열기</button>
+  </div>
+</div>
+
+<!-- Ledger Modal -->
+<div class="overlay" id="ledgerModal">
+  <div class="sheet">
+    <div class="sheet-head"><h3>회비 장부 입력</h3><button class="x-btn" data-close="ledgerModal">×</button></div>
+    <div class="field"><label>구분</label><select id="lgType"><option value="out">지출 (구장비·음료 등)</option><option value="in">입금 (회비 등)</option></select></div>
+    <div class="field"><label>항목</label><input id="lgTitle" placeholder="예: 구장비 결제"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="field"><label>금액 (원)</label><input id="lgAmount" type="number" min="1" placeholder="110000"></div>
+      <div class="field"><label>날짜</label><input id="lgDate" type="date"></div>
+    </div>
+    <div class="field"><label>메모</label><input id="lgMemo" placeholder="총무 공용통장"></div>
+    <button class="btn-main" id="saveLedgerBtn">저장하기</button>
+  </div>
+</div>
+
+<!-- Live Scoreboard Modal -->
+<div class="overlay" id="liveModal">
+  <div class="sheet">
+    <div class="sheet-head"><h3>라이브 스코어보드</h3><button class="x-btn" data-close="liveModal">×</button></div>
+    <div style="text-align:center;margin-bottom:14px;">
+      <div id="liveClock" style="font-family:'Barlow Condensed',sans-serif;font-size:56px;font-weight:900;color:var(--mint);line-height:1;">15:00</div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;">
+        <button class="sm-btn mint" id="liveStartBtn" style="min-width:86px;">시작</button>
+        <button class="sm-btn" id="liveResetBtn">리셋</button>
+        <button class="sm-btn" id="livePresetBtn">10/15분</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;background:var(--bg);border-radius:16px;padding:16px;margin-bottom:12px;">
+      <div>
+        <div style="color:var(--orange);font-weight:800;font-size:13px;">주황</div>
+        <div id="liveScoreA" style="font-family:'Barlow Condensed',sans-serif;font-size:52px;font-weight:900;line-height:1;">0</div>
+        <div style="display:flex;gap:6px;justify-content:center;margin-top:8px;">
+          <button class="sm-btn danger" data-live="A:-1">-1</button>
+          <button class="sm-btn mint" data-live="A:1">+골</button>
+        </div>
+      </div>
+      <div style="font-size:26px;font-weight:900;color:var(--muted);">:</div>
+      <div>
+        <div style="color:var(--yellow);font-weight:800;font-size:13px;">노랑</div>
+        <div id="liveScoreB" style="font-family:'Barlow Condensed',sans-serif;font-size:52px;font-weight:900;line-height:1;">0</div>
+        <div style="display:flex;gap:6px;justify-content:center;margin-top:8px;">
+          <button class="sm-btn danger" data-live="B:-1">-1</button>
+          <button class="sm-btn mint" data-live="B:1">+골</button>
+        </div>
+      </div>
+    </div>
+    <button class="btn-sub" id="liveResetScoreBtn">스코어 0 : 0 초기화</button>
+  </div>
+</div>
+
+<!-- Notice Copy Modal -->
+<div class="overlay" id="noticeModal">
+  <div class="sheet">
+    <div class="sheet-head"><h3>카톡 공지 · 용병 모집</h3><button class="x-btn" data-close="noticeModal">×</button></div>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px;">길게 눌러 복사해서 카톡방에 붙여 넣어 주세요.</p>
+    <textarea id="noticeText" readonly style="width:100%;height:200px;border-radius:14px;border:1px solid var(--border);background:var(--bg);color:#fff;padding:12px;font-size:13.5px;line-height:1.55;resize:none;"></textarea>
+  </div>
+</div>
+
+<!-- Past Match Modal -->
+<div class="overlay" id="pastModal"><div class="sheet"><div class="sheet-head"><h3 id="pastModalTitle">경기</h3><button class="x-btn" data-close="pastModal">×</button></div><div id="pastModalBody"></div></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+window.initialData = {{ initial_data | tojson | safe }};
+</script>
+<script>
+(() => {
+  const TOKEN_KEY = 'futsalsal_token';
+  let token = sessionStorage.getItem(TOKEN_KEY) || '';
+  let state = window.initialData || { clubName: '풋살살', members: [], pastMatches: [], polls: [], ledger: { balance: 0, totalIn: 0, totalOut: 0, items: [] }, loggedIn: false };
+  let tab = 'home'; // home | lineup | records | club
+  let teamSide = 'A'; // A | B
+  let recSub = 'rank'; // rank | past | ledger
+  let rankKind = 'assists';
+  let clubSub = 'members'; // members | me
+  let liveDur = 900, liveSec = 900, liveTimer = null, liveA = 0, liveB = 0;
+  let rateQueue = [], rateIdx = 0, pickedGrade = '';
+
+  const POS_KO = { FW: '공격', MF: '미드', DF: '수비', GK: '키퍼' };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtWon = n => `${Number(n || 0).toLocaleString('ko-KR')}원`;
+  const fmtClk = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  async function api(path, opts = {}) {
+    const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const res = await fetch(path, Object.assign({}, opts, { headers }));
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || '요청에 실패했어요.');
+    return data;
+  }
+
+  const tierBadge = (t, c) => {
+    if (!t || t === 'LOCKED') return '';
+    if (t === 'PENDING') return `<span class="tier-badge tier-PENDING">평가중 ${c || 0}/3</span>`;
+    return `<span class="tier-badge tier-${t}">${esc(t)}</span>`;
+  };
+
+  function radarSvg(s) {
+    const ls = [['공격', s.atk], ['수비', s.def], ['패스', s.pas], ['체력', s.sta], ['스피드', s.spd], ['결정력', s.fin]];
+    const cx = 100, cy = 100, r = 68;
+    const poly = ls.map((l, i) => {
+      const a = (-90 + i * 60) * Math.PI / 180;
+      const rr = r * Math.max(0.2, Math.min(1, l[1] / 100));
+      return `${cx + rr * Math.cos(a)},${cy + rr * Math.sin(a)}`;
+    }).join(' ');
+    const rings = [0.33, 0.66, 1].map(f => `<polygon points="${ls.map((_, i) => {
+      const a = (-90 + i * 60) * Math.PI / 180;
+      return `${cx + r * f * Math.cos(a)},${cy + r * f * Math.sin(a)}`;
+    }).join(' ')}" fill="none" stroke="rgba(255,255,255,0.12)"/>`).join('');
+    const labels = ls.map((l, i) => {
+      const a = (-90 + i * 60) * Math.PI / 180;
+      return `<text x="${cx + (r + 22) * Math.cos(a)}" y="${cy + (r + 20) * Math.sin(a) + 4}" fill="#c9d8dd" font-size="11" font-weight="700" text-anchor="middle">${l[0]} ${l[1]}</text>`;
+    }).join('');
+    return `<svg viewBox="0 0 200 200" width="210" height="210" style="display:block;margin:8px auto;">${rings}<polygon points="${poly}" fill="rgba(46,242,197,0.24)" stroke="#2ef2c5" stroke-width="2"/>${labels}</svg>`;
+  }
+
+  function renderPollCard(p) {
+    const isAdmin = state.me && state.me.role === 'admin';
+    return `<div class="box">
+      <div class="poll-head">
+        <div>
+          <div class="poll-title">${esc(p.title)}</div>
+          <div class="poll-meta">${esc(p.date)} · ${esc(p.time)}<br>${esc(p.location)}${p.deadline ? ` · ${esc(p.deadline)}` : ''}</div>
+        </div>
+        <span class="status-pill ${p.isOpen ? 'open' : 'closed'}">${p.isOpen ? '투표중' : '마감'}</span>
+      </div>
+      <div class="vote-grid">
+        <button class="vote-btn ${p.myChoice === 'yes' ? 'yes' : ''}" data-poll="${p.id}" data-choice="yes" ${!p.isOpen ? 'disabled' : ''}>참석<small>${p.yesCount}명</small></button>
+        <button class="vote-btn ${p.myChoice === 'maybe' ? 'maybe' : ''}" data-poll="${p.id}" data-choice="maybe" ${!p.isOpen ? 'disabled' : ''}>미정<small>${p.maybeCount}명</small></button>
+        <button class="vote-btn ${p.myChoice === 'no' ? 'no' : ''}" data-poll="${p.id}" data-choice="no" ${!p.isOpen ? 'disabled' : ''}>불참<small>${p.noCount}명</small></button>
+      </div>
+      <div class="poll-list">
+        ${p.yes.length ? `<div><span>참석</span>${esc(p.yes.join(', '))}</div>` : ''}
+        ${p.maybe.length ? `<div><span>미정</span>${esc(p.maybe.join(', '))}</div>` : ''}
+        ${p.no.length ? `<div><span>불참</span>${esc(p.no.join(', '))}</div>` : ''}
+        <div style="color:${p.yesCount < 10 ? 'var(--yellow)' : 'var(--mint)'};margin-top:3px;">
+          ${p.yesCount < 10 ? `용병 모집 가능: 정원 10명 중 ${10 - p.yesCount}자리 남음` : '정원 10명 모집 완료!'}
+        </div>
+      </div>
+      <div class="poll-actions">
+        <button class="sm-btn" data-copy-poll="${p.id}">카톡 공지 복사</button>
+        ${isAdmin ? `<button class="sm-btn" data-edit-poll="${p.id}">수정</button>` : ''}
+        ${isAdmin ? `<button class="sm-btn mint" data-autoteam-poll="${p.id}">참석자 자동 팀 편성</button>` : ''}
+        ${isAdmin ? `<button class="sm-btn" data-toggle-poll="${p.id}">${p.isOpen ? '마감' : '재오픈'}</button>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function renderHome() {
+    const m = state.currentMatch || {};
+    const p = (state.polls || [])[0];
+    const lg = state.ledger || { balance: 0 };
+    const topAssist = [...(state.members || [])].sort((a, b) => b.assists - a.assists)[0];
+    const isAdmin = state.me && state.me.role === 'admin';
+    return `
+      <section class="poster">
+        <div class="poster-eyebrow">FUTSALSAL · ${esc(m.date || '')}</div>
+        <h1>오늘 밤, 찢는다!</h1>
+        <p class="poster-meta">${esc(m.time || '')} · ${esc(m.location || '')}</p>
+        <div class="poster-mom">
+          <span style="color:var(--muted);font-weight:700;">직전 경기 MOM</span>
+          <b>${esc(m.mom || '-')}</b>
+        </div>
+      </section>
+
+      <div class="bento">
+        <button class="tile" id="goLineupTile">
+          <div class="tile-label">다음 투표 참석</div>
+          <div class="tile-val mint">${p ? p.yesCount : 0}명</div>
+          <div class="tile-sub">${p && p.yesCount < 10 ? `용병 ${10 - p.yesCount}명 가능` : '정원 체크'}</div>
+        </button>
+        <button class="tile" id="goLedgerTile">
+          <div class="tile-label">공용 회비통장</div>
+          <div class="tile-val" style="font-size:21px;">${fmtWon(lg.balance)}</div>
+          <div class="tile-sub">장부 바로가기</div>
+        </button>
+        <button class="tile" id="goAssistTile">
+          <div class="tile-label">시즌 도움 1위</div>
+          <div class="tile-val">${topAssist ? esc(topAssist.name) : '-'}</div>
+          <div class="tile-sub">${topAssist ? `${topAssist.assists}도움` : '순위 보기'}</div>
+        </button>
+        <button class="tile" id="openLiveBtn">
+          <div class="tile-label">라이브 타이머</div>
+          <div class="tile-val mint">${fmtClk(liveSec)}</div>
+          <div class="tile-sub">스코어보드 열기</div>
+        </button>
+      </div>
+
+      <div class="sec-row">
+        <h2>경기 투표</h2>
+        ${isAdmin ? `<button class="chip-btn accent" id="openNewPollBtn" style="min-height:32px;font-size:12px;">+ 새 투표</button>` : ''}
+      </div>
+      ${p ? renderPollCard(p) : `<div class="box" style="text-align:center;color:var(--muted);">열려 있는 투표가 없어요.</div>`}
+    `;
+  }
+
+  function pitchSingle(players, color) {
+    return `<div class="pitch-wrap">
+      <svg class="pitch-lines" viewBox="0 0 100 85" preserveAspectRatio="none">
+        <rect x="4" y="4" width="92" height="77" rx="2" fill="none" stroke="rgba(155,251,228,0.34)" stroke-width="0.7"/>
+        <path d="M36 4 A14 11 0 0 0 64 4" fill="none" stroke="rgba(155,251,228,0.34)" stroke-width="0.7"/>
+        <rect x="28" y="65" width="44" height="16" fill="none" stroke="rgba(155,251,228,0.34)" stroke-width="0.7"/>
+        <path d="M40 65 A10 8 0 0 1 60 65" fill="none" stroke="rgba(155,251,228,0.34)" stroke-width="0.7"/>
+      </svg>
+      ${players.map(pl => `
+        <button class="token-btn" style="left:${pl.x}%;top:${Math.min(84, pl.y * 0.92)}%;" data-member-id="${pl.id}">
+          <div class="token-circle ${color === 'yellow' ? 'yellow' : ''}">
+            ${state.loggedIn && pl.photo ? `<img src="${esc(pl.photo)}" alt="">` : `#${pl.num || ''}`}
+          </div>
+          <div class="token-tag">${esc(pl.name)}${state.loggedIn && pl.tier && pl.tier !== 'PENDING' && pl.tier !== 'LOCKED' ? ` · ${pl.tier}` : ''}</div>
+        </button>
+      `).join('')}
+    </div>`;
+  }
+
+  function renderLineup() {
+    const m = state.currentMatch;
+    if (!m) return `<div class="box">등록된 경기가 없어요.</div>`;
+    const players = teamSide === 'A' ? m.teamA : m.teamB;
+    const color = teamSide === 'A' ? 'orange' : 'yellow';
+    return `
+      <div class="sec-row" style="margin-top:4px;"><h2>팀 라인업</h2><span style="font-size:12.5px;color:var(--muted);">${esc(m.date)}</span></div>
+      <div class="seg">
+        <button data-side="A" class="${teamSide === 'A' ? 'active' : ''}">${esc(m.teamAName)} 팀 (${m.teamA.length}명)</button>
+        <button data-side="B" class="${teamSide === 'B' ? 'active' : ''}">${esc(m.teamBName)} 팀 (${m.teamB.length}명)</button>
+      </div>
+      ${pitchSingle(players, color)}
+      ${!state.loggedIn ? `<p style="font-size:12px;color:var(--muted);margin:8px 0 0;">로그인하면 선수 사진과 티어·능력치가 보입니다.</p>` : ''}
+      <div class="sec-row"><h2>스코어</h2></div>
+      ${(m.scores || []).map(s => `
+        <div class="box" style="padding:14px;">
+          <div style="display:grid;grid-template-columns:52px 1fr auto 1fr;align-items:center;gap:8px;font-weight:800;">
+            <span style="font-size:12px;color:var(--muted);">${esc(s.game)}</span>
+            <span style="text-align:right;color:var(--orange);">${esc(m.teamAName)}</span>
+            <span style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;background:var(--bg);padding:2px 12px;border-radius:10px;">${s.scoreA} : ${s.scoreB}</span>
+            <span style="color:var(--yellow);">${esc(m.teamBName)}</span>
+          </div>
+          ${s.events && s.events.length ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:#c9d8dd;">${s.events.map(ev => `<span><b>${esc(ev.scorer)}</b>${ev.assist ? ` (도움 ${esc(ev.assist)})` : ''}</span>`).join('')}</div>` : ''}
+        </div>
+      `).join('')}
+    `;
+  }
+
+  function renderRecords() {
+    const lg = state.ledger || { balance: 0, totalIn: 0, totalOut: 0, items: [] };
+    const isAdmin = state.me && state.me.role === 'admin';
+    const sorted = [...(state.members || [])].sort((a, b) => (b[rankKind] || 0) - (a[rankKind] || 0));
+    const maxVal = sorted.length ? (sorted[0][rankKind] || 0) : 0;
+    const unit = { assists: '도움', goals: '골', apps: '회', mom: '회' }[rankKind];
+    return `
+      <div class="seg">
+        <button data-rec="rank" class="${recSub === 'rank' ? 'active' : ''}">순위</button>
+        <button data-rec="past" class="${recSub === 'past' ? 'active' : ''}">지난 경기</button>
+        <button data-rec="ledger" class="${recSub === 'ledger' ? 'active' : ''}">회비 장부</button>
+      </div>
+      ${recSub === 'rank' ? `
+        <div class="seg" style="background:var(--card-2);">
+          <button data-rank="assists" class="${rankKind === 'assists' ? 'active' : ''}">도움</button>
+          <button data-rank="goals" class="${rankKind === 'goals' ? 'active' : ''}">득점</button>
+          <button data-rank="apps" class="${rankKind === 'apps' ? 'active' : ''}">출장</button>
+          <button data-rank="mom" class="${rankKind === 'mom' ? 'active' : ''}">MOM</button>
+        </div>
+        <div class="box" style="padding:4px 0;">
+          ${sorted.map((m, i) => `
+            <button class="rank-item" data-member-id="${m.id}">
+              <div class="r-idx ${i < 3 ? 'top' : ''}">${i + 1}</div>
+              <div class="r-main">
+                <div class="r-name">${esc(m.name)}</div>
+                <div class="r-bar"><div class="r-fill" style="width:${maxVal > 0 ? Math.max(8, Math.round((m[rankKind] || 0) / maxVal * 100)) : 0}%"></div></div>
+              </div>
+              <div class="r-val">${m[rankKind] || 0}<span style="font-size:11.5px;color:var(--muted);margin-left:2px;">${unit}</span></div>
+            </button>
+          `).join('')}
+        </div>
+      ` : recSub === 'past' ? `
+        ${(state.pastMatches || []).map(m => `
+          <button class="item-line" style="width:100%;text-align:left;background:var(--card);border:1px solid var(--border);" data-past-id="${m.id}">
+            <div>
+              <div style="font-size:15px;font-weight:800;">${esc(m.date)} · ${esc(m.location)}</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">참가 ${m.playerCount}명 · MOM ${esc(m.mom || '-')}</div>
+            </div>
+            <span style="color:var(--mint);font-weight:800;font-size:13px;">보기</span>
+          </button>
+        `).join('')}
+      ` : `
+        <div class="box" style="text-align:center;">
+          <div style="font-size:12px;color:var(--muted);font-weight:700;">공용 회비통장 잔액</div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:40px;font-weight:900;color:var(--mint);margin:4px 0;">${fmtWon(lg.balance)}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:12.5px;">
+            <div style="background:rgba(46,242,197,0.1);padding:8px;border-radius:10px;color:var(--mint);">입금 <b>+${fmtWon(lg.totalIn)}</b></div>
+            <div style="background:rgba(255,107,107,0.1);padding:8px;border-radius:10px;color:var(--red);">지출 <b>-${fmtWon(lg.totalOut)}</b></div>
+          </div>
+          ${isAdmin ? `<button class="btn-main" id="openLedgerModalBtn" style="margin-top:12px;">+ 입금 / 구장비 지출 등록</button>` : `<div style="font-size:12px;color:var(--muted);margin-top:8px;">총무(임원)가 관리해요.</div>`}
+        </div>
+        ${(lg.items || []).map(it => `
+          <div class="item-line" style="background:var(--card);border:1px solid var(--border);">
+            <div>
+              <div style="font-size:14px;font-weight:800;">${esc(it.title)}</div>
+              <div style="font-size:11.5px;color:var(--muted);">${esc(it.date)}${it.memo ? ` · ${esc(it.memo)}` : ''}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:900;color:${it.type === 'in' ? 'var(--mint)' : 'var(--red)'};">${it.type === 'in' ? '+' : '-'}${fmtWon(it.amount)}</div>
+              ${isAdmin ? `<button class="sm-btn danger" data-del-ledger="${it.id}" style="min-height:26px;font-size:11px;margin-top:4px;padding:0 8px;">삭제</button>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      `}
+    `;
+  }
+
+  function renderClub() {
+    return `
+      <div class="seg">
+        <button data-club="members" class="${clubSub === 'members' ? 'active' : ''}">회원 · 평가</button>
+        <button data-club="me" class="${clubSub === 'me' ? 'active' : ''}">내 정보</button>
+      </div>
+      ${!state.loggedIn ? `
+        <div class="box" style="text-align:center;padding:30px 18px;">
+          <p style="font-size:14px;color:#c9d8dd;line-height:1.5;margin:0 0 14px;">로그인하면 회원 티어·능력치 확인, <b>익명 S~D 동료 평가</b>, 내 카드 사진 등록을 할 수 있어요.</p>
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <button class="chip-btn accent" id="mOpenLoginBtn" style="min-height:44px;padding:0 20px;">로그인 · 체험하기</button>
+            <button class="chip-btn" id="mOpenRegBtn" style="min-height:44px;padding:0 20px;">회원가입</button>
+          </div>
+        </div>
+      ` : clubSub === 'members' ? (() => {
+        const others = state.members.filter(m => m.id !== state.me.id);
+        const done = others.filter(m => m.myGrade).length;
+        return `
+          <div class="box" style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-color:rgba(46,242,197,0.34);">
+            <div>
+              <div style="font-size:15px;font-weight:900;">익명 동료 평가</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">완료 ${done}/${others.length}명 · 3명 이상 평가 시 티어 공개</div>
+            </div>
+            <button class="chip-btn accent" id="startRateBtn" style="min-height:42px;white-space:nowrap;">평가 시작</button>
+          </div>
+          ${state.members.map(m => `
+            <button class="m-row" data-member-id="${m.id}">
+              <div class="avatar">${m.photo ? `<img src="${esc(m.photo)}" alt="">` : esc(m.name[0])}</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:15px;font-weight:900;">${esc(m.name)} <span style="font-size:12px;color:var(--muted);font-weight:600;">#${m.number} · ${POS_KO[m.position]}</span></div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px;">${m.goals}골 · ${m.assists}도움 · ${m.apps}경기</div>
+              </div>
+              ${tierBadge(m.tier, m.ratingCount)}
+            </button>
+          `).join('')}
+        `;
+      })() : (() => {
+        const me = state.me;
+        return `
+          <div class="box" style="text-align:center;">
+            <label for="photoUploadInput" style="display:inline-block;cursor:pointer;">
+              <div class="avatar" style="width:86px;height:86px;border-radius:24px;margin:0 auto 8px;font-size:30px;">${me.photo ? `<img src="${esc(me.photo)}" alt="">` : esc(me.name[0])}</div>
+              <div style="font-size:12.5px;color:var(--mint);font-weight:800;">내 카드에 사진 넣기</div>
+            </label>
+            <input type="file" id="photoUploadInput" accept="image/*" style="display:none;">
+            <div style="margin-top:10px;">${tierBadge(me.tier, me.ratingCount)}</div>
+            <div style="font-size:22px;font-weight:900;margin-top:6px;">${esc(me.name)}</div>
+            <div style="font-size:13px;color:var(--muted);">#${me.number} · ${POS_KO[me.position]}</div>
+            <div class="stat-4">
+              <div><b>${me.apps}</b><span>출장</span></div>
+              <div><b>${me.goals}</b><span>득점</span></div>
+              <div><b>${me.assists}</b><span>도움</span></div>
+              <div><b>${me.mom}</b><span>MOM</span></div>
+            </div>
+            ${radarSvg(me.stats)}
+          </div>
+          <div class="box">
+            <div class="field"><label>이름</label><input id="meName" value="${esc(me.name)}"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="field"><label>포지션</label><select id="mePos"><option value="FW" ${me.position==='FW'?'selected':''}>공격</option><option value="MF" ${me.position==='MF'?'selected':''}>미드</option><option value="DF" ${me.position==='DF'?'selected':''}>수비</option><option value="GK" ${me.position==='GK'?'selected':''}>키퍼</option></select></div>
+              <div class="field"><label>등번호</label><input id="meNum" type="number" min="1" max="99" value="${me.number}"></div>
+            </div>
+            <button class="btn-main" id="saveMeBtn">내 정보 저장</button>
+            <button class="btn-sub" id="logoutBtn" style="margin-top:8px;">로그아웃</button>
+          </div>
+        `;
+      })()}
+    `;
+  }
+
+  function render() {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.getElementById('authBtn').textContent = state.loggedIn ? state.me.name : '로그인';
+    const badge = document.getElementById('pendingBadge');
+    if (state.loggedIn && state.me.role === 'admin' && state.pendingCount > 0) {
+      badge.style.display = 'inline-flex'; badge.textContent = state.pendingCount;
+    } else badge.style.display = 'none';
+
+    const el = document.getElementById('appMain');
+    if (tab === 'home') el.innerHTML = renderHome();
+    else if (tab === 'lineup') el.innerHTML = renderLineup();
+    else if (tab === 'records') el.innerHTML = renderRecords();
+    else if (tab === 'club') el.innerHTML = renderClub();
+
+    bindEvents();
+  }
+
+  const openModal = id => document.getElementById(id).classList.add('open');
+  const closeModal = id => document.getElementById(id).classList.remove('open');
+  const openAuth = mode => {
+    document.getElementById('authErr').textContent = '';
+    document.getElementById('loginForm').style.display = mode === 'login' ? '' : 'none';
+    document.getElementById('registerForm').style.display = mode === 'register' ? '' : 'none';
+    document.getElementById('authTitle').textContent = mode === 'login' ? '로그인' : '회원가입';
+    openModal('authModal');
+  };
+
+  function showRateStep() {
+    const m = rateQueue[rateIdx];
+    pickedGrade = m.myGrade || '';
+    document.getElementById('rateProgress').textContent = `${rateIdx + 1} / ${rateQueue.length}`;
+    document.getElementById('rateAvatar').innerHTML = m.photo ? `<img src="${esc(m.photo)}" alt="">` : esc(m.name[0]);
+    document.getElementById('rateName').textContent = m.name;
+    document.getElementById('ratePos').textContent = `#${m.number} · ${POS_KO[m.position]}`;
+    document.querySelectorAll('#gradeBtns .grade-btn').forEach(b => b.classList.toggle('selected', b.dataset.grade === pickedGrade));
+    document.getElementById('mercBtn').classList.toggle('selected', pickedGrade === 'MERC');
+    document.getElementById('rateNextBtn').textContent = rateIdx === rateQueue.length - 1 ? '저장하고 마치기' : '다음 회원';
+  }
+
+  function openAdmin() {
+    if (!state.loggedIn || state.me.role !== 'admin') { openAuth('login'); toast('임원 계정으로 로그인해 주세요.'); return; }
+    const pend = state.pendingMembers || [];
+    document.getElementById('adminBody').innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+        <button class="btn-main" id="admNewPoll">+ 경기 투표</button>
+        <button class="btn-sub" id="admNewLedger">+ 회비 장부</button>
+      </div>
+      <div style="font-size:13px;font-weight:800;margin-bottom:8px;">승인 대기 (${pend.length})</div>
+      ${pend.length ? pend.map(p => `<div class="item-line"><span><b>${esc(p.name)}</b> <small style="color:var(--muted);">${esc(p.username)}</small></span><span style="display:flex;gap:6px;"><button class="sm-btn mint" data-approve="${p.id}" data-act="approve">승인</button><button class="sm-btn danger" data-approve="${p.id}" data-act="reject">반려</button></span></div>`).join('') : `<div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">대기 중인 신청이 없어요.</div>`}
+      <div style="font-size:13px;font-weight:800;margin:10px 0 8px;">기록 빠른 입력</div>
+      ${state.members.slice(0, 6).map(m => `<div class="item-line"><span style="font-size:13px;"><b>${esc(m.name)}</b> <small style="color:var(--muted);">${m.goals}골 ${m.assists}도움</small></span><span style="display:flex;gap:4px;"><button class="sm-btn" data-stat="${m.id}" data-k="goals">+골</button><button class="sm-btn" data-stat="${m.id}" data-k="assists">+도움</button><button class="sm-btn" data-stat="${m.id}" data-k="mom">+MOM</button></span></div>`).join('')}
+      <div style="font-size:13px;font-weight:800;margin:14px 0 8px;">임원 권한 관리</div>
+      ${state.members.map(m => `<div class="item-line"><span style="font-size:13px;"><b>${esc(m.name)}</b> <small style="color:${m.role === 'admin' ? 'var(--mint)' : 'var(--muted)'};">${m.role === 'admin' ? '임원' : '일반'}</small></span>${m.id !== state.me.id ? `<button class="sm-btn ${m.role === 'admin' ? 'danger' : 'mint'}" data-role-id="${m.id}" data-next-role="${m.role === 'admin' ? 'member' : 'admin'}">${m.role === 'admin' ? '임원 해제' : '임원 지정'}</button>` : `<small style="color:var(--muted);">나</small>`}</div>`).join('')}
+    `;
+    document.getElementById('admNewPoll').onclick = () => { closeModal('adminModal'); openModal('pollModal'); };
+    document.getElementById('admNewLedger').onclick = () => { closeModal('adminModal'); document.getElementById('lgDate').value = new Date().toISOString().slice(0, 10); openModal('ledgerModal'); };
+    document.querySelectorAll('[data-approve]').forEach(b => b.onclick = async () => {
+      state = await api('api/admin/approve', { method: 'POST', body: JSON.stringify({ memberId: Number(b.dataset.approve), action: b.dataset.act }) });
+      render(); openAdmin(); toast('처리됐어요!');
+    });
+    document.querySelectorAll('[data-stat]').forEach(b => b.onclick = async () => {
+      const p = { memberId: Number(b.dataset.stat) }; p[b.dataset.k] = 1;
+      state = await api('api/admin/stats', { method: 'POST', body: JSON.stringify(p) });
+      render(); openAdmin(); toast('기록을 반영했어요!');
+    });
+    document.querySelectorAll('[data-role-id]').forEach(b => b.onclick = async () => {
+      try {
+        state = await api('api/admin/role', { method: 'POST', body: JSON.stringify({ memberId: Number(b.dataset.roleId), role: b.dataset.nextRole }) });
+        render(); openAdmin(); toast('권한을 변경했어요!');
+      } catch (e) { toast(e.message); }
+    });
+    openModal('adminModal');
+  }
+
+  function bindEvents() {
+    const go = (id, fn) => { const e = document.getElementById(id); if (e) e.onclick = fn; };
+    go('goLineupTile', () => { tab = 'lineup'; render(); });
+    go('goLedgerTile', () => { tab = 'records'; recSub = 'ledger'; render(); });
+    go('goAssistTile', () => { tab = 'records'; recSub = 'rank'; rankKind = 'assists'; render(); });
+    go('openLiveBtn', () => { openModal('liveModal'); });
+    go('openNewPollBtn', () => {
+      document.getElementById('pEditId').value = '';
+      document.getElementById('pollModalTitle').textContent = '새 경기 투표';
+      document.getElementById('createPollSubmitBtn').textContent = '투표 열기';
+      document.getElementById('pTitle').value = '정기 경기 참석 투표';
+      document.getElementById('pDate').value = '';
+      document.getElementById('pTime').value = '20:00 ~ 22:00';
+      document.getElementById('pLoc').value = '시립 풋살파크 A구장';
+      document.getElementById('pDeadline').value = '';
+      openModal('pollModal');
+    });
+    go('openLedgerModalBtn', () => { document.getElementById('lgDate').value = new Date().toISOString().slice(0, 10); openModal('ledgerModal'); });
+    go('mOpenLoginBtn', () => openAuth('login'));
+    go('mOpenRegBtn', () => openAuth('register'));
+    go('startRateBtn', () => { rateQueue = state.members.filter(m => m.id !== state.me.id); rateIdx = 0; showRateStep(); openModal('rateModal'); });
+    go('saveMeBtn', async () => {
+      state = await api('api/me/profile', { method: 'POST', body: JSON.stringify({ name: document.getElementById('meName').value, position: document.getElementById('mePos').value, number: Number(document.getElementById('meNum').value) }) });
+      render(); toast('저장했어요!');
+    });
+    go('logoutBtn', async () => {
+      await api('api/auth/logout', { method: 'POST' }).catch(() => {});
+      token = ''; sessionStorage.removeItem(TOKEN_KEY);
+      state = await api('api/state'); render(); toast('로그아웃됐어요.');
+    });
+    const pin = document.getElementById('photoUploadInput');
+    if (pin) pin.onchange = () => {
+      const f = pin.files && pin.files[0]; if (!f) return;
+      const img = new Image(), rd = new FileReader();
+      rd.onload = ev => { img.onload = async () => {
+        const c = document.createElement('canvas'); c.width = 220; c.height = 220;
+        const mn = Math.min(img.width, img.height);
+        c.getContext('2d').drawImage(img, (img.width - mn) / 2, (img.height - mn) / 2, mn, mn, 0, 0, 220, 220);
+        state = await api('api/me/profile', { method: 'POST', body: JSON.stringify({ photo: c.toDataURL('image/jpeg', 0.72) }) });
+        render(); toast('사진을 등록했어요!');
+      }; img.src = ev.target.result; };
+      rd.readAsDataURL(f);
+    };
+
+    document.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { teamSide = b.dataset.side; render(); });
+    document.querySelectorAll('[data-rec]').forEach(b => b.onclick = () => { recSub = b.dataset.rec; render(); });
+    document.querySelectorAll('[data-rank]').forEach(b => b.onclick = () => { rankKind = b.dataset.rank; render(); });
+    document.querySelectorAll('[data-club]').forEach(b => b.onclick = () => { clubSub = b.dataset.club; render(); });
+    document.querySelectorAll('[data-member-id]').forEach(b => b.onclick = () => {
+      const m = state.members.find(x => x.id === Number(b.dataset.memberId)); if (!m) return;
+      document.getElementById('mdTitle').textContent = m.name;
+      document.getElementById('mdBody').innerHTML = `<div style="text-align:center;"><div class="avatar" style="width:72px;height:72px;border-radius:20px;margin:0 auto 8px;font-size:26px;">${state.loggedIn && m.photo ? `<img src="${esc(m.photo)}" alt="">` : esc(m.name[0])}</div>${tierBadge(m.tier, m.ratingCount)}<div class="stat-4"><div><b>${m.apps}</b><span>출장</span></div><div><b>${m.goals}</b><span>득점</span></div><div><b>${m.assists}</b><span>도움</span></div><div><b>${m.mom}</b><span>MOM</span></div></div>${state.loggedIn ? radarSvg(m.stats) : `<p style="font-size:12.5px;color:var(--muted);">로그인하면 능력치가 보여요.</p>`}</div>`;
+      openModal('memberModal');
+    });
+    document.querySelectorAll('[data-past-id]').forEach(b => b.onclick = () => {
+      const m = state.pastMatches.find(x => x.id === Number(b.dataset.pastId)); if (!m) return;
+      document.getElementById('pastModalTitle').textContent = m.date;
+      document.getElementById('pastModalBody').innerHTML = `${pitchSingle(m.teamA, 'orange')}<div style="margin-top:10px;">${(m.scores || []).map(s => `<div class="item-line"><span>${esc(s.game)}</span><b>${esc(m.teamAName)} ${s.scoreA} : ${s.scoreB} ${esc(m.teamBName)}</b></div>`).join('')}</div>`;
+      openModal('pastModal');
+    });
+    document.querySelectorAll('[data-poll]').forEach(b => b.onclick = async () => {
+      if (!state.loggedIn) { openAuth('login'); toast('로그인 후 투표할 수 있어요.'); return; }
+      try { state = await api(`api/polls/${b.dataset.poll}/vote`, { method: 'POST', body: JSON.stringify({ choice: b.dataset.choice }) }); render(); toast('투표 저장 완료!'); } catch (e) { toast(e.message); }
+    });
+    document.querySelectorAll('[data-autoteam-poll]').forEach(b => b.onclick = async () => {
+      try { state = await api(`api/polls/${b.dataset.autoteamPoll}/auto-team`, { method: 'POST' }); tab = 'lineup'; render(); toast('참석자로 밸런스 팀을 짰어요!'); } catch (e) { toast(e.message); }
+    });
+    document.querySelectorAll('[data-toggle-poll]').forEach(b => b.onclick = async () => {
+      try { state = await api(`api/polls/${b.dataset.togglePoll}/toggle`, { method: 'POST' }); render(); } catch (e) { toast(e.message); }
+    });
+    document.querySelectorAll('[data-edit-poll]').forEach(b => b.onclick = () => {
+      const p = (state.polls || []).find(x => x.id === Number(b.dataset.editPoll)); if (!p) return;
+      document.getElementById('pEditId').value = String(p.id);
+      document.getElementById('pollModalTitle').textContent = '경기 투표 수정';
+      document.getElementById('createPollSubmitBtn').textContent = '수정 내용 저장';
+      document.getElementById('pTitle').value = p.title || '';
+      document.getElementById('pDate').value = p.date || '';
+      document.getElementById('pTime').value = p.time || '';
+      document.getElementById('pLoc').value = p.location || '';
+      document.getElementById('pDeadline').value = p.deadline || '';
+      openModal('pollModal');
+    });
+    document.querySelectorAll('[data-copy-poll]').forEach(b => b.onclick = () => {
+      const p = (state.polls || []).find(x => x.id === Number(b.dataset.copyPoll)); if (!p) return;
+      const need = Math.max(0, 10 - p.yesCount);
+      const lg = state.ledger || { balance: 0 };
+      document.getElementById('noticeText').value = `[풋살살] ${p.title}\n일시: ${p.date} ${p.time}\n장소: ${p.location}\n\n참석(${p.yesCount}): ${p.yes.join(', ') || '-'}\n미정(${p.maybeCount}): ${p.maybe.join(', ') || '-'}\n불참(${p.noCount}): ${p.no.join(', ') || '-'}\n${need > 0 ? `\n용병 모집: ${need}명 가능` : '\n정원 모집 완료!'}\n공용 회비 잔액: ${fmtWon(lg.balance)}`;
+      openModal('noticeModal');
+    });
+    document.querySelectorAll('[data-del-ledger]').forEach(b => b.onclick = async () => {
+      state = await api(`api/ledger/${b.dataset.delLedger}`, { method: 'DELETE' }); render(); toast('삭제했어요.');
+    });
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); window.scrollTo(0, 0); });
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal(b.dataset.close));
+  document.getElementById('authBtn').onclick = () => { if (state.loggedIn) { tab = 'club'; clubSub = 'me'; render(); } else openAuth('login'); };
+  document.getElementById('adminBtn').onclick = openAdmin;
+  document.getElementById('switchRegisterBtn').onclick = () => openAuth('register');
+  document.getElementById('switchLoginBtn').onclick = () => openAuth('login');
+
+  async function doLogin(u, p) {
+    try {
+      const res = await api('api/auth/login', { method: 'POST', body: JSON.stringify({ username: u, password: p }) });
+      token = res.token; sessionStorage.setItem(TOKEN_KEY, token);
+      state = res; closeModal('authModal'); render(); toast(`${state.me.name}님 환영해요!`);
+    } catch (e) { document.getElementById('authErr').textContent = e.message; }
+  }
+  document.getElementById('doLoginBtn').onclick = () => doLogin(document.getElementById('loginUser').value, document.getElementById('loginPw').value);
+  document.getElementById('demoAdminBtn').onclick = () => doLogin('deoggyu', '1234');
+  document.getElementById('doRegisterBtn').onclick = async () => {
+    try {
+      const res = await api('api/auth/register', { method: 'POST', body: JSON.stringify({ name: document.getElementById('regName').value, username: document.getElementById('regUser').value, password: document.getElementById('regPw').value, position: document.getElementById('regPos').value, number: Number(document.getElementById('regNum').value) }) });
+      openAuth('login'); toast(res.message);
+    } catch (e) { document.getElementById('authErr').textContent = e.message; }
+  };
+  document.querySelectorAll('#gradeBtns .grade-btn, #mercBtn').forEach(b => b.onclick = () => {
+    pickedGrade = b.dataset.grade;
+    document.querySelectorAll('#gradeBtns .grade-btn').forEach(x => x.classList.toggle('selected', x.dataset.grade === pickedGrade));
+    document.getElementById('mercBtn').classList.toggle('selected', pickedGrade === 'MERC');
+  });
+  document.getElementById('ratePrevBtn').onclick = () => { if (rateIdx > 0) { rateIdx--; showRateStep(); } };
+  document.getElementById('rateNextBtn').onclick = async () => {
+    if (!pickedGrade) { toast('S~D 또는 용병을 선택해 주세요.'); return; }
+    state = await api('api/ratings', { method: 'POST', body: JSON.stringify({ targetId: rateQueue[rateIdx].id, grade: pickedGrade }) });
+    if (rateIdx < rateQueue.length - 1) { rateIdx++; showRateStep(); }
+    else { closeModal('rateModal'); render(); toast('익명 평가 완료!'); }
+  };
+  function formatTimeText(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '20:00 ~ 22:00';
+    if (s.includes(':')) return s;
+    const d = s.replace(/\D/g, '');
+    const hhmm = (h, m = '00') => `${String(Math.max(0, Math.min(23, Number(h)))).padStart(2, '0')}:${String(Math.max(0, Math.min(59, Number(m)))).padStart(2, '0')}`;
+    if (d.length === 8) return `${hhmm(d.slice(0,2), d.slice(2,4))} ~ ${hhmm(d.slice(4,6), d.slice(6,8))}`;
+    if (d.length === 4) {
+      const a = Number(d.slice(0,2)), b = Number(d.slice(2,4));
+      if (b <= 23 && (b - a >= 1 || a >= 18)) return `${hhmm(d.slice(0,2), '00')} ~ ${hhmm(d.slice(2,4), '00')}`;
+      return hhmm(d.slice(0,2), d.slice(2,4));
+    }
+    if (d.length === 3) return `${hhmm(d.slice(0,1), '00')} ~ ${hhmm(d.slice(1,3), '00')}`;
+    if (d.length === 2 || d.length === 1) return hhmm(d, '00');
+    return s;
+  }
+  const pTimeEl = document.getElementById('pTime');
+  if (pTimeEl) pTimeEl.addEventListener('blur', () => { pTimeEl.value = formatTimeText(pTimeEl.value); });
+  document.querySelectorAll('[data-time-preset]').forEach(btn => {
+    btn.onclick = () => { if (pTimeEl) pTimeEl.value = btn.dataset.timePreset; };
+  });
+
+  document.getElementById('createPollSubmitBtn').onclick = async () => {
+    const editId = document.getElementById('pEditId').value.trim();
+    const formattedTime = formatTimeText(document.getElementById('pTime').value);
+    document.getElementById('pTime').value = formattedTime;
+    const payload = {
+      title: document.getElementById('pTitle').value,
+      date: document.getElementById('pDate').value,
+      time: formattedTime,
+      location: document.getElementById('pLoc').value,
+      deadline: document.getElementById('pDeadline').value,
+    };
+    try {
+      if (editId) {
+        state = await api(`api/polls/${editId}`, { method: 'PUT', body: JSON.stringify(payload) });
+        toast('투표 내용을 수정했어요!');
+      } else {
+        state = await api('api/polls', { method: 'POST', body: JSON.stringify(payload) });
+        toast('투표를 열었어요!');
+      }
+      closeModal('pollModal'); tab = 'home'; render();
+    } catch (e) { toast(e.message); }
+  };
+  document.getElementById('saveLedgerBtn').onclick = async () => {
+    state = await api('api/ledger', { method: 'POST', body: JSON.stringify({ type: document.getElementById('lgType').value, title: document.getElementById('lgTitle').value, amount: document.getElementById('lgAmount').value, date: document.getElementById('lgDate').value, memo: document.getElementById('lgMemo').value }) });
+    document.getElementById('lgTitle').value = ''; document.getElementById('lgAmount').value = ''; document.getElementById('lgMemo').value = '';
+    closeModal('ledgerModal'); tab = 'records'; recSub = 'ledger'; render(); toast('장부에 저장했어요!');
+  };
+  const syncClk = () => { document.getElementById('liveClock').textContent = fmtClk(liveSec); };
+  document.getElementById('liveStartBtn').onclick = e => {
+    if (liveTimer) { clearInterval(liveTimer); liveTimer = null; e.target.textContent = '시작'; }
+    else { e.target.textContent = '일시정지'; liveTimer = setInterval(() => { if (liveSec > 0) { liveSec--; syncClk(); } else { clearInterval(liveTimer); liveTimer = null; e.target.textContent = '시작'; } }, 1000); }
+  };
+  document.getElementById('liveResetBtn').onclick = () => { if (liveTimer) { clearInterval(liveTimer); liveTimer = null; document.getElementById('liveStartBtn').textContent = '시작'; } liveSec = liveDur; syncClk(); };
+  document.getElementById('livePresetBtn').onclick = () => { liveDur = liveDur === 900 ? 600 : 900; liveSec = liveDur; syncClk(); };
+  document.querySelectorAll('[data-live]').forEach(b => b.onclick = () => {
+    const [t, d] = b.dataset.live.split(':');
+    if (t === 'A') { liveA = Math.max(0, liveA + Number(d)); document.getElementById('liveScoreA').textContent = liveA; }
+    else { liveB = Math.max(0, liveB + Number(d)); document.getElementById('liveScoreB').textContent = liveB; }
+  });
+  document.getElementById('liveResetScoreBtn').onclick = () => { liveA = 0; liveB = 0; document.getElementById('liveScoreA').textContent = '0'; document.getElementById('liveScoreB').textContent = '0'; };
+
+  render();
+  if (token) api('api/state').then(s => { state = s; render(); }).catch(() => {});
+})();
+</script>
+</body>
+</html>
